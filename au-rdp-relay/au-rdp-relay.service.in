@@ -1,0 +1,15 @@
+[Unit]
+Description=SSH tunnel from localhost to RDP on au
+Documentation=file:///home/harry/projects/management/au-rdp-relay/README.md
+After=network-online.target
+Wants=network-online.target
+StartLimitIntervalSec=0
+
+[Service]
+Type=simple
+ExecStart=/usr/bin/ssh -N -o BatchMode=yes -o ControlMaster=no -o ControlPath=none -o ExitOnForwardFailure=yes -o ConnectTimeout=10 -o ServerAliveInterval=30 -o ServerAliveCountMax=3 -o StrictHostKeyChecking=yes -L 127.0.0.1:@LOCAL_PORT@:127.0.0.1:@REMOTE_PORT@ au
+Restart=always
+RestartSec=5
+
+[Install]
+WantedBy=default.target
