@@ -1,0 +1,112 @@
+#!/bin/sh
+set -eu
+
+SELF_DIR=$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)
+PIN=/sys/fs/bpf/gpu_guard
+DEVFILE=/run/gpu_guard.device
+CGROUP=/sys/fs/cgroup
+BPFTOOL=/usr/sbin/bpftool
+
+usage()
+{
+    echo "usage: $0 {enable <0|1|both>|disable|restore|status}" >&2
+    exit 2
+}
+
+require_root()
+{
+    if [ "$(id -u)" -ne 0 ]; then
+        echo "run this script with sudo" >&2
+        exit 1
+    fi
+}
+
+check_node()
+{
+    path=$1
+    minor=$2
+    if [ ! -e "$path" ]; then
+        echo "$path is missing" >&2
+        exit 1
+    fi
+    dev=$(stat -c '%t %T' "$path")
+    if [ "$dev" != "c3 $minor" ]; then
+        echo "$path is $dev, expected c3 $minor" >&2
+        exit 1
+    fi
+}
+
+check_device()
+{
+    case "$1" in
+        0) check_node /dev/nvidia0 0 ;;
+        1) check_node /dev/nvidia1 1 ;;
+        both)
+            check_node /dev/nvidia0 0
+            check_node /dev/nvidia1 1
+            ;;
+        *) usage ;;
+    esac
+}
+
+disable()
+{
+    if [ -e "$PIN" ]; then
+        "$BPFTOOL" cgroup detach "$CGROUP" cgroup_device pinned "$PIN" || true
+        rm -f "$PIN"
+    fi
+    rm -f "$DEVFILE"
+}
+
+enable()
+{
+    device=$1
+    obj=$SELF_DIR/gpu_guard_$device.o
+
+    check_device "$device"
+    if [ ! -f "$obj" ]; then
+        echo "missing $obj; run $SELF_DIR/build.sh first" >&2
+        exit 1
+    fi
+
+    if [ -e "$PIN" ]; then
+        disable
+    fi
+
+    ulimit -l unlimited 2>/dev/null || true
+    "$BPFTOOL" prog load "$obj" "$PIN" type cgroup/dev
+    "$BPFTOOL" cgroup attach "$CGROUP" cgroup_device pinned "$PIN" multi
+    echo "$device" > "$DEVFILE"
+    echo "gpu-guard enabled for $device"
+}
+
+status()
+{
+    if [ ! -e "$PIN" ]; then
+        echo "gpu-guard: not loaded" >&2
+        exit 1
+    fi
+    if [ -r "$DEVFILE" ]; then
+        echo "guarded device: $(cat "$DEVFILE")"
+    else
+        echo "guarded device: unknown"
+    fi
+    "$BPFTOOL" prog show pinned "$PIN"
+}
+
+if [ "$#" -eq 0 ]; then
+    usage
+fi
+
+require_root
+
+case "$1" in
+    enable)
+        [ "$#" -eq 2 ] || usage
+        enable "$2"
+        ;;
+    disable) disable ;;
+    restore) disable ;;
+    status) status ;;
+    *) usage ;;
+esac

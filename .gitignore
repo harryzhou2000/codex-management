@@ -3,6 +3,9 @@
 __pycache__/
 *.pyc
 
+# Compiled BPF objects
+*.o
+
 # Generated outputs. Catalogs and plans record session titles, project paths, and excerpts of
 # user messages, so they stay out of the repository. Regenerate with:
 #   uv run csb catalog && uv run csb select
