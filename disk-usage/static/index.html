@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark"><meta name="theme-color" content="#f7f8f4">
+  <link rel="icon" href="data:,"><link rel="stylesheet" href="/style.css">
+  <title>Disk Atlas</title><script src="/app.js" defer></script>
+</head>
+<body>
+  <header><div class="shell mast"><div class="brand"><span class="brandmark" aria-hidden="true"><i></i><i></i><i></i></span>Disk Atlas</div><span class="status" id="status" role="status">Connecting</span></div></header>
+  <main class="shell">
+    <nav id="crumbs" aria-label="Folder path"></nav>
+    <section class="intro">
+      <div><h1 id="folder-name">Disk usage</h1><p class="path" id="folder-path"></p></div>
+      <button class="action" id="refresh" disabled><span aria-hidden="true">↻</span> Refresh folder</button>
+    </section>
+    <div id="error" role="alert" hidden></div>
+    <details id="issues" hidden><summary id="issue-summary"></summary><ul id="issue-list"></ul></details>
+    <section aria-labelledby="map-heading">
+      <div class="section-head"><div class="heading"><h2 id="map-heading">Space map</h2><span class="metric" id="total">Measuring…</span></div>
+        <div class="legend" aria-label="Tile types"><span class="folder-key">Folders</span><span class="file-key">Files</span><span class="other-key">Other</span></div>
+      </div>
+      <div id="map" role="group" aria-label="Treemap of allocated bytes by entry"><div id="tiles"></div><p id="empty">Waiting for the first measurements…</p></div>
+      <p id="scan-position" hidden></p>
+      <div class="map-meta"><span id="detail" aria-live="polite"> </span><span id="own"></span></div>
+    </section>
+    <section id="contents" aria-labelledby="contents-heading">
+      <div class="section-head"><div class="heading"><h2 id="contents-heading">Folder contents</h2><span class="metric" id="count"></span></div><span class="sort">Largest first ↓</span></div>
+      <table><thead><tr><th scope="col">Name</th><th scope="col">Allocated</th><th scope="col" class="share">Share</th></tr></thead><tbody id="rows"></tbody></table>
+      <div class="pagination" id="pages" hidden><button id="prev">Previous</button><span id="range"></span><button id="next">Next</button></div>
+    </section>
+    <footer><span id="cadence"></span><span id="stamp"></span></footer>
+  </main>
+</body></html>

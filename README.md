@@ -2,6 +2,8 @@
 
 Local tooling for managing Codex data and Antigravity remote-control services.
 
+- [Disk Atlas](disk-usage/) — a local disk-usage monitor with a drill-down treemap,
+  automatic scans, and manual folder refresh.
 - codex-app-server/ - inspect, purge, start, or replace the managed Codex app-server with an
   explicit proxied or direct network environment while preserving session and configuration data.
 - agy-remote-control/ - inspect, stop, start, or gracefully replace the Antigravity
