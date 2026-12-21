@@ -3,6 +3,9 @@
 __pycache__/
 *.pyc
 
+# Local credentials
+.env
+
 # Compiled BPF objects
 *.o
 

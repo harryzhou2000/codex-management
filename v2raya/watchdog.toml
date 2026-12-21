@@ -1,0 +1,25 @@
+# v2rayA failover watchdog configuration
+#
+# Token: set V2RAYA_TOKEN in the environment or in the repository .env file.
+# Filter entries are OR-combined into one server pool.
+
+[watchdog]
+api_base = "http://127.0.0.1:2017/api"
+proxy_url = "http://127.0.0.1:20171"
+probe_url = "http://google.com/"
+probe_body_regex = "The document has moved"
+probe_timeout_sec = 10
+check_interval_sec = 1800
+fail_threshold = 1
+outbound = "proxy"
+curl_bin = "curl"
+api_timeout_sec = 15
+ping_timeout_sec = 60
+
+[[filters]]
+name = "lajiaoyun-us-no-x3-x4"
+subscription_regex = 'lajiaoyun\.xyz'
+server_include_regex = "美国"
+server_exclude_regex = 'x[34]'
+ignore_case = true
+

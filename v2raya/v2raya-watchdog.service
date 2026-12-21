@@ -1,0 +1,16 @@
+[Unit]
+Description=v2rayA filtered-pool failover watchdog
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+WorkingDirectory=%h/projects/management/v2raya
+EnvironmentFile=-%h/projects/management/.env
+ExecStart=/usr/bin/python3 %h/projects/management/v2raya/watchdog.py --config %h/projects/management/v2raya/watchdog.toml
+Restart=on-failure
+RestartSec=10
+
+[Install]
+WantedBy=default.target
+
