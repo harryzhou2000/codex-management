@@ -19,10 +19,12 @@
 #   set-user-slice.sh --status              # show the current values for the users
 #   set-user-slice.sh --dry-run 32          # print what would change
 #
-# Default users: azaaz zsh huangwz mrz ljc
+# Default users: union of the quota target lists on both hosts
+#   (azaaz zsh huangwz mrz ljc wsy). Names that do not exist on the current
+#   host are skipped with a warning.
 set -euo pipefail
 
-DEFAULT_USERS=(azaaz zsh huangwz mrz ljc)
+DEFAULT_USERS=(azaaz zsh huangwz mrz ljc wsy)
 UNIT_DIR="${DESTDIR:-}/etc/systemd/system"
 
 usage() {
@@ -83,7 +85,12 @@ fi
 names=()
 uids=()
 missing=()
+declare -A seen=()
 for u in "${users[@]}"; do
+  if [ -n "${seen[$u]:-}" ]; then
+    continue
+  fi
+  seen[$u]=1
   if uid="$(id -u "$u" 2>/dev/null)"; then
     names+=("$u")
     uids+=("$uid")
@@ -92,7 +99,10 @@ for u in "${users[@]}"; do
   fi
 done
 if [ "${#missing[@]}" -gt 0 ]; then
-  echo "error: no such user(s): ${missing[*]}" >&2
+  echo "warning: no such user(s): ${missing[*]} (skipped)" >&2
+fi
+if [ "${#uids[@]}" -eq 0 ]; then
+  echo "error: none of the given users exist" >&2
   exit 1
 fi
 

@@ -13,8 +13,10 @@ sessions as well (and every new login).
 This is separate from the disk-quota tooling (`../quota/`, the login warning):
 nothing here touches /home usage limits.
 
-Default users: `azaaz zsh huangwz mrz ljc` (the cs accounts; uid 1004/1005/1006/1010/1007).
-On other machines pass the users explicitly, e.g. `... 32 harry zsh`.
+Default users: the union of the quota target lists, `azaaz zsh huangwz mrz ljc wsy`.
+Names that do not exist on the current host are skipped with a warning (so the
+same default works on both cs and gpu704; duplicate names are applied once).
+Pass users explicitly, e.g. `... 32 harry zsh`, to target a different set.
 
 ## Usage
 
@@ -46,5 +48,7 @@ Staged on cs at `/home/harry/slice/`:
   quota changes.
 - `--clear` removes the files, returning the users to unlimited (any other
   settings in those files go away too).
+- Unknown user names are skipped with a warning; the script only fails when
+  none of the requested users exist.
 - This is the scripted version of `sudo systemctl edit --force --full
   user-<uid>.slice` with `[Slice]` + `CPUQuota=...%`.
